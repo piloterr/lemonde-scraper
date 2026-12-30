@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Le Monde Scraper API by Piloterr – scrape Le Monde data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lemonde-scraper"><img src="images/banner.png" alt="Le Monde Scraper API by Piloterr – scrape Le Monde data as JSON" width="100%"></a>
 </p>
 
 # Le Monde Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lemonde-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Le Monde Scraper API** lets you extract public data from Le Monde as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Le Monde Article API** — Read one Le Monde story: headline, byline, timestamps, and paragraphs.
-- **Le Monde Search API** — List Le Monde stories from the front page, a section URL, or a keyword.
+- **Le Monde Article API** — Read a Le Monde article from its URL: headline, byline, dates, section, image and paragraphs, for media monitoring or French text analysis.
+- **Le Monde Search API** — Get Le Monde story links and headlines from a keyword, a section URL or the front page, to track French news and collect article URLs.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Le Monde Article API](#le-monde-article-api) | `/v2/lemonde/article` | 100 | Read one Le Monde story |
-| [Le Monde Search API](#le-monde-search-api) | `/v2/lemonde/search` | 100 | List Le Monde stories from the front page, a section URL, or a keyword. |
+| [Le Monde Article API](#le-monde-article-api) | `/v2/lemonde/article` | 100 | Read a Le Monde article from its URL |
+| [Le Monde Search API](#le-monde-search-api) | `/v2/lemonde/search` | 100 | Get Le Monde story links and headlines from a keyword, a section URL or the front page, to track French news and collect article URLs. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lemonde-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Le Monde Article API
 
-Read one Le Monde story: headline, byline, timestamps, and paragraphs.
+Read a Le Monde article from its URL: headline, byline, dates, section, image and paragraphs, for media monitoring or French text analysis.
 
 `GET | POST https://api.piloterr.com/v2/lemonde/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Le Monde story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Le Monde article URL from search. |
+| `query` | string | ✅ | URL of an article on lemonde.fr, such as a url returned by Le Monde Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lemonde/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.lemonde.fr/planete/article/2026/12/06/jo-d-hiver-2030-des-associations-de-defense-de-l-environnement-demandent-l-annulation-de-la-carte-des-sites-retenus-pour-les-epreuves_6818832_3244.html",
+        "query": "https://www.lemonde.fr/international/article/2026/12/28/cuba-les-etats-unis-bombardent-le-port-de-la-havane-la-premiere-offensive-americaine-depuis-1961_6826044_3210.html",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type LeMondeArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.lemonde.fr/planete/article/2026/12/06/jo-d-hiver-2030-des-associations-de-defense-de-l-environnement-demandent-l-annulation-de-la-carte-des-sites-retenus-pour-les-epreuves_6818832_3244.html",
+  "query": "https://www.lemonde.fr/international/article/2026/12/28/cuba-les-etats-unis-bombardent-le-port-de-la-havane-la-premiere-offensive-americaine-depuis-1961_6826044_3210.html",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lemonde/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/lemonde/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.lemonde.fr/planete/article/2026/12/06/jo-d-hiver-2030-des-associations-de-defense-de-l-environnement-demandent-l-annulation-de-la-carte-des-sites-retenus-pour-les-epreuves_6818832_3244.html"}
+{"query": "https://www.lemonde.fr/international/article/2026/12/28/cuba-les-etats-unis-bombardent-le-port-de-la-havane-la-premiere-offensive-americaine-depuis-1961_6826044_3210.html"}
 ```
 </details>
 
@@ -124,19 +125,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.lemonde.fr/planete/article/2026/12/06/jo-d-hiver-2030-des-associations-de-defense-de-l-environnement-demandent-l-annulation-d…",
-  "title": "JO d’hiver 2030 : des associations de défense de l’environnement demandent l’annulation de la carte des sites retenus pour les épreuves",
+  "url": "https://www.lemonde.fr/international/article/2026/12/28/cuba-les-etats-unis-bombardent-le-port-de-la-havane-la-premiere-offensive-america…",
+  "title": "Cuba : les Etats-Unis bombardent le port de La Havane, la première offensive américaine contre l’île depuis 1961",
   "authors": [
     "example"
   ],
-  "section": "Planète",
-  "image_url": "https://img.lemde.fr/2026/12/06/793/0/6000/3000/1342/671/60/0/17c1790_upload-1-bihxw3dk2cqc-afp-20251202-86vk9te-v4-highres-franceoly2030…",
+  "section": "International",
+  "image_url": "https://img.lemde.fr/2026/12/28/647/0/7761/3880/1342/671/60/0/e88cfee_ftp-1-slgkr29is5vi-afp-e3h88ke.jpg",
   "paragraphs": [
-    "Le tétras-lyre, oiseau emblématique de la chaîne des Aravis, survivra-t-il aux JO Alpes 2030 ? Les terrassements, les norias d’engins de …",
-    "Pour le savoir avant qu’il ne soit trop tard, le collectif citoyen JOP 2030, Mountain Wilderness, France Nature Environnement Auvergne-Rh…"
+    "Le président américain a salué « un succès complet » , tout en menaçant le régime cubain d’une « attaque beaucoup plus puissante et sévèr…"
   ],
-  "description": "Le collectif citoyen JOP 2030, Mountain Wilderness, France Nature Environnement Auvergne-Rhône-Alpes et France Nature Environnement Prove…",
-  "published_at": "2026-12-06T16:50:51+01:00"
+  "updated_at": "2026-12-28T13:45:39+01:00",
+  "description": "Donald Trump a lancé, lundi 28 décembre, des frappes contre des installations militaires, qu’il justifie par la menace de drones cubains.…",
+  "published_at": "2026-12-28T10:18:23+01:00"
 }
 ```
 
@@ -144,18 +145,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names credited on the article. |
+| `section` | string | Section of the newspaper, such as International. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Standfirst published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Le Monde Search API
 
-List Le Monde stories from the front page, a section URL, or a keyword.
+Get Le Monde story links and headlines from a keyword, a section URL or the front page, to track French news and collect article URLs.
 
 `GET | POST https://api.piloterr.com/v2/lemonde/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +165,8 @@ List Le Monde stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Le Monde URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | A keyword for the search of Le Monde, or the URL of a page on lemonde.fr. Leave empty for the front page. |
+| `page` | number | — | Page number, starting at 1. With a keyword it asks for that page of search results; front page and section results come 20 per page. |
 
 ### Python example
 
@@ -177,7 +179,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lemonde/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.lemonde.fr",
+        "query": "climat",
     },
     timeout=120,
 )
@@ -194,7 +196,6 @@ type LeMondeSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +207,7 @@ type LeMondeSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.lemonde.fr",
+  "query": "climat",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lemonde/search?${params}`, {
@@ -227,7 +228,7 @@ POST https://api.piloterr.com/v2/lemonde/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.lemonde.fr"}
+{"query": "climat"}
 ```
 </details>
 
@@ -239,9 +240,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.lemonde.fr/planete/article/2026/12/06/jo-d-hiver-2030-des-associations-de-defense-de-l-environnement-demandent-l-annulation-d…",
-      "title": "JO 2030 : un recours déposé pour faire annuler la carte des sites retenus",
-      "image_url": "https://img.lemde.fr/2026/12/06/793/0/6000/3000/1342/671/60/0/17c1790_upload-1-bihxw3dk2cqc-afp-20251202-86vk9te-v4-highres-franceoly2030…"
+      "url": "https://www.lemonde.fr/international/article/2026/12/28/au-bangladesh-la-tentative-de-retour-avortee-de-sheikh-hasina-ancienne-premiere-m…",
+      "title": "Au Bangladesh, la tentative de retour avortée de Sheikh Hasina, ancienne première ministre"
+    },
+    {
+      "url": "https://www.lemonde.fr/economie/article/2026/12/28/en-bade-wurtemberg-les-robots-chinois-a-l-assaut-de-la-construction-mecanique-allemand…",
+      "title": "Dans le Bade-Wurtemberg, les robots chinois à l’assaut de la construction mécanique allemande"
     }
   ],
   "pagination": {
@@ -258,11 +262,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Story links, each with title, url and, when the link carries a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages (both null for a keyword search) and next. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +299,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Le Monde plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Le Monde plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lemonde-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +315,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/lemonde/article` **100**, `/v2/lemonde/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/lemonde/article` **100**, `/v2/lemonde/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=lemonde-scraper) for plans.
 
 ### What data does the Le Monde API return?
 
-Each endpoint returns structured JSON: **Le Monde Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Le Monde Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Le Monde Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Le Monde Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Le Monde results?
 
@@ -355,20 +358,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lemonde-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lemonde-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lemonde-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lemonde-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Le Monde is a trademark of its respective owner. This repository is not affiliated with or endorsed by Le Monde. Examples are released under the MIT license.</sub>
